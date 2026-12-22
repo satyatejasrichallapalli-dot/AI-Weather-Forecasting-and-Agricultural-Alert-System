@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Andhra Pradesh farmer-friendly Telugu & English AI weather forecast, agriculture alerts, spraying windows, and crop care guide.">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+  <title>రైతు వాతావరణ హెచ్చరిక •  Alert</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="petal-bg" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="brand">
+        <div class="logo-ring">
+          <img src="{{ url_for('static', filename='logo.png') }}" alt="Farm Weather Alert logo" width="76" height="76">
+        </div>
+        <div class="brand-copy">
+          <h1 id="app-title">రైతు వాతావరణ హెచ్చరిక</h1>
+          <p id="app-subtitle" class="subtitle">Farm • ఆంధ్రప్రదేశ్ స్మార్ట్ పంట సలహాలు</p>
+        </div>
+      </div>
+
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="Telugu">తెలుగు</button>
+        <button type="button" class="lang-btn" data-lang="Bilingual">తె + En</button>
+        <button type="button" class="lang-btn" data-lang="English">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card form-card" aria-label="Forecast settings">
+      <div class="card-heading">
+        <span class="sparkle-icon" aria-hidden="true">🌸</span>
+        <h2 id="form-heading">మీ ప్రాంతం &amp; పంటను ఎంచుకోండి</h2>
+      </div>
+
+      <form id="alert-form">
+        <div class="location-grid">
+          <label class="field" for="state">
+            <span id="lbl-state">రాష్ట్రం</span>
+            <select id="state"><option value="Andhra Pradesh">Loading…</option></select>
+          </label>
+          <label class="field" for="district">
+            <span id="lbl-district">జిల్లా</span>
+            <select id="district"></select>
+          </label>
+        </div>
+
+        <label class="field" for="place">
+          <span id="lbl-place">గ్రామం లేదా పట్టణం (ఐచ్ఛికం)</span>
+          <input id="place" maxlength="60" autocomplete="off" placeholder="ఉదా: తెనాలి, అమలాపురం, నరసరావుపేట...">
+        </label>
+
+        <fieldset class="crop-fieldset">
+          <legend id="lbl-crop">మీ పంటను ఎంచుకోండి</legend>
+          <div class="crop-grid">
+            {% for c in crops %}
+            <label class="crop-option">
+              <input type="radio" name="crop" value="{{ c.key }}" {% if loop.first %}checked{% endif %}>
+              <span class="crop-tile">
+                <span class="crop-emoji" aria-hidden="true">{{ c.icon }}</span>
+                <span class="crop-name" data-en="{{ c.key }}" data-te="{{ c.te }}">{{ c.te }}</span>
+              </span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <fieldset class="stage-fieldset">
+          <legend id="lbl-stage">పంట దశ</legend>
+          <div class="stage-grid">
+            {% for s in stages %}
+            <label class="stage-option">
+              <input type="radio" name="stage" value="{{ s.key }}" {% if s.key == "vegetative" %}checked{% endif %}>
+              <span class="stage-pill">
+                <span aria-hidden="true">{{ s.emoji }}</span>
+                <span class="stage-name" data-en="{{ s.en }}" data-te="{{ s.te }}">{{ s.te }}</span>
+              </span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="action-row">
+          <button type="submit" id="btn-submit" class="btn btn-primary">
+            <span aria-hidden="true">✨</span>
+            <span id="btn-submit-text">హెచ్చరికలు పొందండి</span>
+          </button>
+          <button type="button" id="btn-demo" class="btn btn-soft">
+            <span aria-hidden="true">🌦️</span>
+            <span id="btn-demo-text">నమూనా తుఫాను అలర్ట్</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section id="result" aria-live="polite"></section>
+
+    <section id="accuracy-card" class="card accuracy-card" hidden>
+      <div class="acc-header">
+        <span class="acc-badge" id="acc-badge-pill">📊 Verified</span>
+        <h2 id="acc-title">వాతావరణ ఖచ్చితత్వ పరిశీలన (30 రోజులు)</h2>
+      </div>
+      <div class="acc-stats" id="acc-stats"></div>
+      <p class="acc-note" id="acc-note"></p>
+    </section>
+
+    <footer class="site-footer">
+      <p id="footer-disclaimer">
+        గమనిక: పురుగుమందుల మోతాదు మరియు స్థానిక తెగుళ్ల నిర్ధారణకు ఎల్లప్పుడూ మీ రైతు భరోసా కేంద్రం (RBK) / ANGRAU వ్యవసాయ అధికారిని సంప్రదించండి.
+      </p>
+      <p class="footer-credit">Farm Weather Alert • WeatherAPI Agriculture + Open-Meteo + Gemini AI</p>
+    </footer>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
