@@ -10,14 +10,16 @@ Telugu-first, pastel botanical **AI Weather & Agriculture Alert** web app for An
 - **Honest 60-day 24h-ahead accuracy verification** (`verify_accuracy.py` → `accuracy_stats.json`).
 
 ## Run Locally
-```bash
-python -m pip install -r requirements.txt
-cp .env.example .env   # then add your WEATHERAPI_KEY (and optional GEMINI_API_KEY)
-python app.py
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+.\.venv\Scripts\python.exe app.py
 ```
 Open http://127.0.0.1:5000
 
-> **Security:** Never commit `.env` (it is already in `.gitignore`). Set `WEATHERAPI_KEY` and optional `GEMINI_API_KEY` in Render Environment Variables when deploying.
+Add your real `WEATHERAPI_KEY` to `.env`; `GEMINI_API_KEY` is optional. The example file contains placeholders only. Never commit `.env` or real API keys.
 
 ## Refresh Accuracy Stats
 ```bash
@@ -25,10 +27,14 @@ python verify_accuracy.py
 ```
 
 ## Deploy to Render
-New → Web Service → connect your GitHub repository:
-- **Build command:** `pip install -r requirements.txt`
-- **Start command:** `gunicorn app:app`
-- **Environment variables:** `WEATHERAPI_KEY`, (optional) `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`
+The repository includes a Render Blueprint in `render.yaml`.
+
+1. Push the repository to GitHub.
+2. In Render, choose **New → Blueprint** and connect the repository.
+3. Enter your `WEATHERAPI_KEY` when prompted. `GEMINI_API_KEY` is optional.
+4. Deploy; Render builds with `pip install -r requirements.txt` and starts the app with Gunicorn.
+
+The Blueprint uses Render's free web-service plan, which may spin down after inactivity and take a little time to wake up. Keep API keys in Render's environment-variable settings, not in GitHub.
 
 ## Limitations & Agronomy Disclaimer
 Weather forecasts and automated crop advisories support planning, not guaranteed outcomes. Always confirm chemical selections, doses, and local pest outbreaks with your **Rythu Bharosa Kendra (RBK) / ANGRAU** agriculture officer.
