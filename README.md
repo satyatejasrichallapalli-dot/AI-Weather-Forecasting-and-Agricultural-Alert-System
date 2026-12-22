@@ -13,13 +13,13 @@ Telugu-first, pastel botanical **AI Weather & Agriculture Alert** web app for An
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
+if (!(Test-Path .env)) { New-Item -ItemType File -Path .env | Out-Null }
 notepad .env
 .\.venv\Scripts\python.exe app.py
 ```
 Open http://127.0.0.1:5000
 
-Add your real `WEATHERAPI_KEY` to `.env`; `GEMINI_API_KEY` is optional. The example file contains placeholders only. Never commit `.env` or real API keys.
+Add `WEATHERAPI_KEY=your_weatherapi_key` to `.env`; `GEMINI_API_KEY` is optional. Never commit `.env` or real API keys.
 
 ## Refresh Accuracy Stats
 ```bash
